@@ -117,21 +117,65 @@
   };
   const LANE_WIDTH = 50;
 
+  // ── Positions réelles du jeu ──
+  // Coordonnées en unités du jeu (0 à 14 870, origine en bas à gauche), converties sur la grille de 1000.
+  // Ce sont elles qui calent les bâtiments et les camps sur la minimap officielle de Riot.
+  const GAME = 14870;
+  const fromGame = ([x, y]) => [Math.round((x / GAME) * SIZE * 10) / 10, Math.round((SIZE - (y / GAME) * SIZE) * 10) / 10];
+  const GAME_STRUCTURES = {
+    blue: {
+      'top-1': [981, 10441], 'top-2': [1512, 6699], 'top-3': [1169, 4287], 'top-inhib': [1171, 3571],
+      'mid-1': [5846, 6396], 'mid-2': [5048, 4812], 'mid-3': [3651, 3696], 'mid-inhib': [3203, 3208],
+      'bot-1': [10504, 1029], 'bot-2': [6919, 1483], 'bot-3': [4281, 1253], 'bot-inhib': [3452, 1236],
+      'nexus-1': [1748, 2270], 'nexus-2': [2177, 1807], nexus: [1551, 1659],
+    },
+    red: {
+      'top-1': [4318, 13875], 'top-2': [7943, 13411], 'top-3': [10481, 13650], 'top-inhib': [11261, 13676],
+      'mid-1': [8955, 8510], 'mid-2': [9767, 10113], 'mid-3': [11134, 11207], 'mid-inhib': [11598, 11667],
+      'bot-1': [13866, 4505], 'bot-2': [13327, 8226], 'bot-3': [13624, 10572], 'bot-inhib': [13604, 11316],
+      'nexus-1': [12611, 13084], 'nexus-2': [13052, 12612], nexus: [13204, 12968],
+    },
+  };
+  const GAME_CAMPS = {
+    blue: { blue: [3821, 8101], gromp: [2288, 8448], wolves: [3783, 6495], raptors: [6823, 5508], red: [7765, 4020], krugs: [8394, 2641] },
+    red: { blue: [11031, 6990], gromp: [12703, 6443], wolves: [11008, 8387], raptors: [7986, 9471], red: [7101, 10900], krugs: [6317, 12146] },
+  };
+  const GAME_PITS = { baron: [4950, 10400], dragon: [9866, 4414] };
+  const GAME_SCUTTLES = [[4400, 9600], [10500, 5100]];
+
   // ── Construction des listes complètes ──
   const STRUCTURES = [];
-  for (const [id, type, lane, pos] of BLUE.structures) {
-    STRUCTURES.push({ id: `b-${id}`, team: 'blue', type, lane, x: pos[0], y: pos[1] });
-    const m = mirror(pos);
-    STRUCTURES.push({ id: `r-${id}`, team: 'red', type, lane, x: m[0], y: m[1] });
+  for (const team of ['blue', 'red']) {
+    for (const [id, type, lane] of BLUE.structures) {
+      const [x, y] = fromGame(GAME_STRUCTURES[team][id]);
+      STRUCTURES.push({ id: `${team[0]}-${id}`, team, type, lane, x, y });
+    }
   }
+  // Camps : positions du jeu (carte officielle) et positions du schéma (carte hors ligne)
   const CAMPS = [];
+  const SCHEMA_CAMPS = [];
   for (const [id, name, pos, kind] of BLUE.camps) {
-    CAMPS.push({ id: `b-${id}`, side: 'blue', name, kind, x: pos[0], y: pos[1] });
+    for (const team of ['blue', 'red']) {
+      const [x, y] = fromGame(GAME_CAMPS[team][id]);
+      CAMPS.push({ id: `${team[0]}-${id}`, side: team, name, kind, x, y });
+    }
+    SCHEMA_CAMPS.push({ id: `b-${id}`, side: 'blue', name, kind, x: pos[0], y: pos[1] });
     const m = mirror(pos);
-    CAMPS.push({ id: `r-${id}`, side: 'red', name, kind, x: m[0], y: m[1] });
+    SCHEMA_CAMPS.push({ id: `r-${id}`, side: 'red', name, kind, x: m[0], y: m[1] });
   }
-  for (const [id, name, pos, r] of RIVER.pits) CAMPS.push({ id, side: 'river', name, kind: 'epic', x: pos[0], y: pos[1], r });
-  RIVER.scuttles.forEach(([pos, name], i) => CAMPS.push({ id: `scuttle-${i ? 'bot' : 'top'}`, side: 'river', name, kind: 'scuttle', x: pos[0], y: pos[1] }));
+  for (const [id, name, pos, r] of RIVER.pits) {
+    const [x, y] = fromGame(GAME_PITS[id]);
+    CAMPS.push({ id, side: 'river', name, kind: 'epic', x, y, r });
+    SCHEMA_CAMPS.push({ id, side: 'river', name, kind: 'epic', x: pos[0], y: pos[1], r });
+  }
+  RIVER.scuttles.forEach(([pos, name], i) => {
+    const [x, y] = fromGame(GAME_SCUTTLES[i]);
+    CAMPS.push({ id: `scuttle-${i ? 'bot' : 'top'}`, side: 'river', name, kind: 'scuttle', x, y });
+    SCHEMA_CAMPS.push({ id: `scuttle-${i ? 'bot' : 'top'}`, side: 'river', name, kind: 'scuttle', x: pos[0], y: pos[1] });
+  });
+
+  // Minimap officielle de la Faille, servie par Data Dragon (Riot). Chargée à l'affichage, jamais incluse dans l'appli.
+  const OFFICIAL_MAP = 'https://ddragon.leagueoflegends.com/cdn/16.24.1/img/map/map11.png';
 
   const both = (list, fn) => list.flatMap((a) => [a, fn(a)]);
   const mirrorPath = (pts) => pts.map(mirror);
@@ -186,13 +230,48 @@
     return `<g class="struct${down ? ' down' : ''}" data-struct="${s.id}" style="cursor:pointer">${shape}${cross}</g>`;
   }
 
-  function labelSVG(x, y, text, flip, size = 10) {
+  function labelSVG(x, y, text, flip, size = 10, fill = COLORS.label) {
     const t = flip ? ` transform="rotate(180 ${x} ${y})"` : '';
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, Inter, sans-serif" font-weight="700" font-size="${size}" letter-spacing="1.5" fill="${COLORS.label}"${t}>${text}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, Inter, sans-serif" font-weight="700" font-size="${size}" letter-spacing="1.5" fill="${fill}"${t}>${text}</text>`;
   }
 
-  /** Fond de carte. opts : { flip, camps (bool), labels (bool), mini (bool) } */
+  function campsSVG(list) {
+    const out = [];
+    for (const c of list) {
+      if (c.kind === 'epic') continue;
+      if (c.kind === 'scuttle') {
+        out.push(`<rect x="${c.x - 6}" y="${c.y - 6}" width="12" height="12" rx="3" transform="rotate(45 ${c.x} ${c.y})" fill="none" stroke="${COLORS.camp}" stroke-width="2.5"/>`);
+        continue;
+      }
+      const r = c.kind === 'buff' ? 11 : 8;
+      const tint = c.kind === 'buff' ? (c.name === 'Buff bleu' ? '#4f9dff' : '#ff8a5c') : COLORS.camp;
+      out.push(`<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${COLORS.wall}" stroke="${tint}" stroke-opacity="${c.kind === 'buff' ? 0.7 : 1}" stroke-width="2.5"/>`);
+    }
+    return out.join('');
+  }
+
+  /**
+   * Fond de carte. opts : { official (bool), mapUrl, flip, camps (bool), labels (bool), mini (bool) }
+   * official : la minimap de Riot, assombrie pour que les pions ressortent ; sinon le schéma Soryna (hors ligne).
+   */
   function backgroundSVG(opts = {}) {
+    if (opts.official) return officialSVG(opts);
+    return schemaSVG(opts);
+  }
+
+  function officialSVG(opts) {
+    const out = [];
+    out.push(`<rect x="0" y="0" width="${SIZE}" height="${SIZE}" fill="#000"/>`);
+    out.push(`<image href="${opts.mapUrl || OFFICIAL_MAP}" x="0" y="0" width="${SIZE}" height="${SIZE}" preserveAspectRatio="none"/>`);
+    out.push(`<rect x="0" y="0" width="${SIZE}" height="${SIZE}" fill="${COLORS.wall}" opacity="${opts.mini ? 0.2 : 0.32}"/>`);
+    if (opts.camps !== false) out.push(campsSVG(CAMPS));
+    if (opts.labels !== false && !opts.mini) {
+      for (const c of CAMPS) if (c.kind === 'epic') out.push(labelSVG(c.x, c.y, c.name.toUpperCase(), !!opts.flip, 10, '#d6d5de'));
+    }
+    return out.join('');
+  }
+
+  function schemaSVG(opts) {
     const flip = !!opts.flip;
     const out = [];
     out.push(`<rect x="0" y="0" width="${SIZE}" height="${SIZE}" fill="${COLORS.wall}"/>`);
@@ -229,18 +308,7 @@
       out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="22" fill="${COLORS[team]}" opacity=".14"/><circle cx="${p[0]}" cy="${p[1]}" r="22" fill="none" stroke="${COLORS[team]}" stroke-opacity=".45" stroke-width="2"/>`);
     }
     // Camps
-    if (opts.camps !== false) {
-      for (const c of CAMPS) {
-        if (c.kind === 'epic') continue;
-        if (c.kind === 'scuttle') {
-          out.push(`<rect x="${c.x - 6}" y="${c.y - 6}" width="12" height="12" rx="3" transform="rotate(45 ${c.x} ${c.y})" fill="none" stroke="${COLORS.camp}" stroke-width="2.5"/>`);
-          continue;
-        }
-        const r = c.kind === 'buff' ? 11 : 8;
-        const tint = c.kind === 'buff' ? (c.name === 'Buff bleu' ? '#4f9dff' : '#ff8a5c') : COLORS.camp;
-        out.push(`<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${COLORS.wall}" stroke="${tint}" stroke-opacity="${c.kind === 'buff' ? 0.55 : 1}" stroke-width="2.5"/>`);
-      }
-    }
+    if (opts.camps !== false) out.push(campsSVG(SCHEMA_CAMPS));
     // Noms des fosses
     if (opts.labels !== false && !opts.mini) {
       for (const [, name, [x, y]] of RIVER.pits) out.push(labelSVG(x, y, name.toUpperCase(), flip, 10));
@@ -254,7 +322,7 @@
     return STRUCTURES.map((s) => structureSVG(s, set.has(s.id), opts.flip)).join('');
   }
 
-  const RIFT = { SIZE, COLORS, STRUCTURES, CAMPS, LANES, RIVER, SPOTS, mirror, backgroundSVG, structuresSVG };
+  const RIFT = { SIZE, COLORS, STRUCTURES, CAMPS, SCHEMA_CAMPS, LANES, RIVER, SPOTS, OFFICIAL_MAP, GAME, fromGame, mirror, backgroundSVG, structuresSVG };
   if (typeof module !== 'undefined' && module.exports) module.exports = RIFT;
   else root.RIFT = RIFT;
 })(this);

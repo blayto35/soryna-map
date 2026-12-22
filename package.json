@@ -1,7 +1,7 @@
 {
   "name": "soryna-map",
   "productName": "Soryna Map",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tableau tactique League of Legends : la Faille avec pions, vagues, wards et flèches, à dérouler étape par étape. Scénarios réutilisables (setup de drake, split push, invade).",
   "main": "src/main.js",
   "author": "Blayto",

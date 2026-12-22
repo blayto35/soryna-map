@@ -21,7 +21,9 @@ pour les équipes, jaune `#FACC15`, rose `#F472B6` et bleu clair `#60A5FA` pour 
 
 ## La carte
 
-La Faille est un schéma tactique dessiné pour l'appli (`../src/shared/rift.js`), pas une image du jeu :
+Par défaut, le fond est la minimap officielle de Riot (Data Dragon, chargée à l'exécution, jamais copiée dans le dépôt),
+assombrie d'un voile Encre pour que les pions restent lisibles. Bâtiments et camps sont à leurs coordonnées de jeu.
+Hors ligne, ou au choix, le fond est le schéma tactique dessiné pour l'appli (`../src/shared/rift.js`) :
 murs en Encre, chemins en Graphite, voies plus claires, rivière bleu nuit, brushs vert sombre.
 Grille de 1000 × 1000, bleu en bas à gauche ; le côté rouge est le symétrique du bleu par rapport au centre.
 

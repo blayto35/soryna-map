@@ -235,12 +235,12 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
       <div class="cta">
         <a class="btn dl" href="https://github.com/blayto35/soryna-map/releases/latest/download/SorynaMap-Setup.exe">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          Télécharger pour Windows <small>v1.0.0</small>
+          Télécharger pour Windows <small>v1.1.0</small>
         </a>
         <a class="btn" href="#scenarios">Voir les scénarios</a>
       </div>
       <div class="facts">
-        <span><b>6 scénarios</b> fournis</span>
+        <span><b>7 scénarios</b> fournis</span>
         <span><b>Windows</b> 10 et 11</span>
         <span><b>Hors ligne</b>, données sur ton PC</span>
       </div>
@@ -299,7 +299,7 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
   <div class="wrap">
     <div class="head">
       <h2>Des scénarios prêts à l'emploi.</h2>
-      <p>Six concepts fournis, expliqués étape par étape. Ouvre-les tels quels en séance, ou pars de l'un d'eux : ta première modification crée ta propre copie. Clique sur un scénario pour le jouer ici.</p>
+      <p>Sept concepts fournis, à jour du jeu actuel (sbires à 0:30, camps à 0:55, larves à 8:00, Nashor à 20:00), expliqués étape par étape. Ouvre-les tels quels en séance, ou pars de l'un d'eux : ta première modification crée ta propre copie. Clique sur un scénario pour le jouer ici.</p>
     </div>
     <div class="scen" id="scen"></div>
   </div>
@@ -365,11 +365,11 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
   <div class="wrap">
     <div>
       <h2>Télécharge Soryna Map.</h2>
-      <p>Installe l'application et ouvre un des six scénarios fournis : tu as fait le tour en deux minutes. Aucun compte, aucune clé, tout reste sur ton PC.</p>
+      <p>Installe l'application et ouvre un des sept scénarios fournis : tu as fait le tour en deux minutes. Aucun compte, aucune clé, tout reste sur ton PC.</p>
       <div class="req">
         <span>Windows 10 ou 11 (64 bits)</span>
         <span>Fonctionne hors ligne</span>
-        <span>Version 1.0.0</span>
+        <span>Version 1.1.0</span>
         <span><a class="btn-l" href="https://github.com/blayto35/soryna-map/releases">Toutes les versions</a></span>
       </div>
     </div>
@@ -411,8 +411,9 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
   const $ = (id) => document.getElementById(id);
   const esc = SR.esc;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const BG = RIFT.backgroundSVG({});
-  const MINI = RIFT.backgroundSVG({ mini: true, labels: false });
+  // Minimap officielle de Riot (Data Dragon) ; hors ligne, le schéma Soryna prend le relais
+  let BG = RIFT.backgroundSVG({ official: true });
+  let MINI = RIFT.backgroundSVG({ official: true, mini: true, labels: false });
   const board = (s, o = {}) => `<svg viewBox="0 0 1000 1000" aria-hidden="true">${o.mini ? MINI : BG}${RIFT.structuresSVG(s.down)}${SR.itemsSVG(s.items, { vision: !o.mini, labels: false })}</svg>`;
 
   // ── Lecteur ──
@@ -499,6 +500,7 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
 
   // ── Étapes : le split push en trois images ──
   const split = TEMPLATES.find((t) => t.id === 'tpl-split');
+  function renderStatic() {
   $('minis').innerHTML = split.steps.slice(0, 3).map((s, i) => `<div class="mini-step">${board(s)}<div class="k">ÉTAPE ${i + 1}</div><b>${esc(s.title)}</b></div>`).join('');
   const lg = (svg, vb, label) => `<span><svg viewBox="${vb}">${svg}</svg>${label}</span>`;
   const A = (style, color) => SR.itemsSVG([SM.arrow(2, 8, 50, 8, style, color)], {});
@@ -514,6 +516,8 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
     const s = t.steps[Math.min(1, t.steps.length - 1)];
     return `<button class="sc" data-id="${t.id}">${board(s, { mini: true })}<div><div class="meta"><span class="th" style="--c:${th.color}">${th.label}</span>${t.steps.length} étapes</div><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p></div></button>`;
   }).join('');
+  }
+  renderStatic();
   $('scen').onclick = (e) => {
     const b = e.target.closest('[data-id]');
     if (!b) return;
@@ -524,8 +528,8 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
 
   // ── FAQ ──
   const faq = [
-    ["La carte est-elle celle du jeu ?", "C'est un schéma tactique de la Faille dessiné pour l'application : voies, rivière, jungle, camps, brushs principaux, fosses et bâtiments, à leur place. Il est fait pour être lisible en présentation, pas pour reproduire l'image du jeu au pixel près."],
-    ["Faut-il une connexion internet ?", "Non. Seuls les portraits de champions sont chargés depuis Data Dragon, le service d'images public de Riot. Sans connexion, le pion affiche la lettre de son rôle. Tu peux aussi désactiver les portraits dans les réglages."],
+    ["La carte est-elle celle du jeu ?", "Oui : le fond est la minimap officielle de la Faille, fournie par Riot via Data Dragon. Les tours, inhibiteurs, camps et fosses sont placés à leurs vraies coordonnées de jeu. Sans connexion, l'application affiche à la place un schéma tactique de la carte, et tu peux aussi le choisir dans les réglages."],
+    ["Faut-il une connexion internet ?", "Non. La minimap officielle et les portraits de champions sont chargés depuis Data Dragon, le service d'images public de Riot. Sans connexion, l'application passe sur son schéma de la carte et les pions affichent la lettre de leur rôle."],
     ["Comment fonctionnent les étapes ?", "Chaque étape est une photo complète du tableau. Quand tu en ajoutes une, elle reprend la précédente et chaque pion avance au bout de sa flèche de déplacement. Tu peux ensuite tout modifier librement, dupliquer ou réordonner les étapes par glisser-déposer."],
     ["Je peux modifier les scénarios fournis ?", "Oui. Les modèles ne changent jamais : ta première modification en crée une copie dans « Mes scénarios », que tu peux renommer et adapter (côté rouge, autre composition, autre timing)."],
     ["Comment partager un scénario ?", "Exporter crée un petit fichier .json à envoyer à un autre coach, qui l'ouvre avec Données › Importer. Pour tes joueurs, copie l'image d'une étape et colle-la dans Discord, ou enregistre toutes les étapes en PNG."],
@@ -536,6 +540,15 @@ kbd{font:600 12px Inter;border:1px solid #353545;border-bottom-width:2px;border-
   $('faq-list').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
   load(TEMPLATES[0]);
+
+  const probe = new Image();
+  probe.onerror = () => {
+    BG = RIFT.backgroundSVG({});
+    MINI = RIFT.backgroundSVG({ mini: true, labels: false });
+    $('pl-bg').innerHTML = BG;
+    renderStatic();
+  };
+  probe.src = RIFT.OFFICIAL_MAP;
 }
 </script>
 </body>

@@ -8,7 +8,7 @@ const store = require('./store');
 const SM = require('./shared/model');
 
 const PRELOAD = path.join(__dirname, 'preload.js');
-const DEFAULTS = { portraits: true, vision: true, labels: true, speed: 900, sidebar: true };
+const DEFAULTS = { portraits: true, vision: true, labels: true, speed: 900, sidebar: true, mapStyle: 'official' };
 const FILE_FILTER = [{ name: 'Scénario Soryna Map', extensions: ['json'] }];
 let mainWin = null;
 

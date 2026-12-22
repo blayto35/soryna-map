@@ -4,7 +4,9 @@
 
 Tableau tactique League of Legends pour Windows. On place sur la Faille des pions, des vagues, des wards, des flèches, des zones et du texte, puis on déroule le plan étape par étape : les pions glissent d'une position à l'autre. Pour illustrer un concept en séance, en live ou sur Discord.
 
-Six scénarios sont fournis : setup de drake, setup de Nashor, split push 1-3-1, invade niveau 1, crash de vague et roam mid, gank top par le tri-brush.
+La carte est la minimap officielle de la Faille (Data Dragon, chargée au lancement, jamais incluse dans le dépôt), avec les tours, inhibiteurs, camps et fosses à leurs vraies coordonnées de jeu. Sans connexion, ou si on le choisit dans les Réglages (*Fond de carte*), l'appli affiche son schéma tactique.
+
+Sept scénarios sont fournis, à jour de la saison 2026 (sbires à 0:30, buffs à 0:55, larves à 8:00, Héraut à 15:00, Nashor à 20:00) : setup de drake, larves du Néant, setup de Nashor, split push 1-3-1, invade niveau 1, crash de vague et roam mid, gank top par le tri-brush.
 
 ## Télécharger
 
@@ -44,7 +46,7 @@ Chaque étape est une photo complète du tableau, avec un titre et une explicati
 - `Ctrl+C` / `Ctrl+V` copie des éléments vers une autre étape. Un pion collé dans une étape où il n'existe pas garde son identité : il reste animé d'une étape à l'autre.
 
 ### Modèles
-Les six scénarios fournis ne changent jamais : la première modification en crée une copie dans *Mes scénarios*.
+Les sept scénarios fournis ne changent jamais : la première modification en crée une copie dans *Mes scénarios*.
 
 ### Présenter et partager
 - **▶ Présenter** (`F5`) : plein écran, la carte et l'explication de l'étape. `←` `→` ou `Espace` pour avancer, `Échap` pour sortir.
@@ -55,7 +57,7 @@ Les six scénarios fournis ne changent jamais : la première modification en cr�
 Les scénarios sont enregistrés automatiquement dans `%APPDATA%\Soryna Map\soryna-map-data.json`.
 
 ## Développement
-- `src/shared/rift.js` : la carte (schéma tactique original sur une grille de 1000 × 1000, bleu en bas à gauche)
+- `src/shared/rift.js` : la carte : grille de 1000 × 1000, bleu en bas à gauche ; bâtiments et camps placés depuis les coordonnées de jeu (`x / 14870 × 1000`), fond officiel Data Dragon ou schéma tactique original
 - `src/shared/model.js` : éléments, étapes, passage à l'étape suivante, interpolation pour l'animation, validation des fichiers importés
 - `src/shared/render.js` : rendu SVG des éléments (attributs en ligne : le même rendu sert à l'appli, au site et aux images)
 - `src/shared/templates.js` : les scénarios fournis, écrits étape par étape avec un petit constructeur

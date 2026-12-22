@@ -30,7 +30,8 @@
     view: { ...FULL },
     flip: false,
     search: '',
-    settings: { portraits: true, vision: true, labels: true, speed: 900, sidebar: true },
+    settings: { portraits: true, vision: true, labels: true, speed: 900, sidebar: true, mapStyle: 'official' },
+    mapOk: true, // la minimap officielle a pu être chargée
     anim: null,
     playing: false,
     present: false,
@@ -237,11 +238,13 @@
     $$('#view-ctrl [data-v="flip"]').forEach((b) => b.classList.toggle('on', state.flip));
     $$('#view-ctrl [data-v="vision"]').forEach((b) => b.classList.toggle('on', state.settings.vision));
   }
+  const official = () => state.settings.mapStyle !== 'schema' && state.mapOk;
   function renderBackground() {
-    const key = `${state.flip}`;
+    const key = `${state.flip}-${official()}`;
     if (key === bgKey) return;
     bgKey = key;
-    $('#l-bg').innerHTML = RIFT.backgroundSVG({ flip: state.flip });
+    $('#l-bg').innerHTML = RIFT.backgroundSVG({ flip: state.flip, official: official() });
+    renderMiniBg();
   }
   function renderItems(frame) {
     const s = frame || step();
@@ -384,7 +387,7 @@
 
   // ───────── Rendu : étapes ─────────
   function renderMiniBg() {
-    $('#mini-bg').innerHTML = RIFT.backgroundSVG({ mini: true, labels: false, camps: false });
+    $('#mini-bg').innerHTML = RIFT.backgroundSVG({ mini: true, labels: false, camps: false, official: official() });
   }
   function thumb(s) {
     const items = SR.itemsSVG(s.items.filter((i) => i.type !== 'text'), { flip: state.flip, portraits: false, vision: false, labels: false });
@@ -1272,6 +1275,7 @@
   function settingsForm() {
     const s = state.settings;
     openModal(`<form class="modal-card narrow" id="setf"><h3>Réglages</h3>
+      <label class="field"><span>Fond de carte</span><select name="mapStyle"><option value="official" ${s.mapStyle !== 'schema' ? 'selected' : ''}>Carte officielle (minimap de Riot, connexion requise)</option><option value="schema" ${s.mapStyle === 'schema' ? 'selected' : ''}>Schéma Soryna (hors ligne)</option></select></label>
       <label class="check"><input type="checkbox" name="portraits" ${s.portraits ? 'checked' : ''}/> Portraits des champions <span class="muted small">(chargés depuis Data Dragon, connexion requise)</span></label>
       <label class="check"><input type="checkbox" name="labels" ${s.labels ? 'checked' : ''}/> Noms sous les pions</label>
       <label class="check"><input type="checkbox" name="vision" ${s.vision ? 'checked' : ''}/> Vision des wards (cercle)</label>
@@ -1281,7 +1285,8 @@
     $('#setf').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.settings = await api.setSettings({ portraits: fd.has('portraits'), labels: fd.has('labels'), vision: fd.has('vision'), speed: Number(fd.get('speed')) });
+      state.settings = await api.setSettings({ portraits: fd.has('portraits'), labels: fd.has('labels'), vision: fd.has('vision'), speed: Number(fd.get('speed')), mapStyle: fd.get('mapStyle') });
+      bgKey = '';
       closeModal();
       renderAll();
     });
@@ -1758,10 +1763,28 @@
     if (k === 'k') return toggleDead();
   }
 
+  // Hors ligne, la minimap de Riot ne se charge pas : on bascule sur le schéma
+  function checkOfficialMap() {
+    const img = new Image();
+    img.onload = () => {
+      state.mapOk = true;
+      bgKey = '';
+      renderBoard();
+      renderStepsBar();
+    };
+    img.onerror = () => {
+      state.mapOk = false;
+      bgKey = '';
+      renderBoard();
+      renderStepsBar();
+      if (state.settings.mapStyle !== 'schema') toast('Carte officielle indisponible (hors ligne ?) : affichage du schéma Soryna.', 5000);
+    };
+    img.src = RIFT.OFFICIAL_MAP;
+  }
+
   // ───────── Démarrage ─────────
   async function init() {
     $('#champ-list').innerHTML = CHAMPIONS.map(([, name]) => `<option value="${esc(name)}"></option>`).join('');
-    renderMiniBg();
     const [list, settings, info] = await Promise.all([api.listScenarios(), api.getSettings(), api.info()]);
     state.scenarios = list.map(SM.normalizeScenario).filter(Boolean);
     state.settings = { ...state.settings, ...settings };
@@ -1770,6 +1793,7 @@
     bind();
     const first = state.scenarios.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0] || TEMPLATES_RO[0];
     openScenario(first.id);
+    checkOfficialMap();
   }
   init();
 })();

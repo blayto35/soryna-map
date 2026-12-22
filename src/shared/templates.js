@@ -82,12 +82,12 @@
     id: 'tpl-drake',
     name: 'Setup de drake',
     theme: 'objectifs',
-    description: "Préparer un drake côté bleu : prio des lanes, vision, rotation, puis le drake dos au pit.",
+    description: "Premier drake à 5:00, côté bleu : prio des lanes, vision, rotation, puis le drake dos au pit.",
     start: { bt: [82, 215], bj: [528, 712], bm: [535, 465], ba: [905, 812], bs: [936, 790], rt: [160, 82], rj: [470, 300], rm: [600, 400], ra: [915, 668], rs: [942, 652] },
     steps: [
       {
-        title: '60 s avant : la prio des lanes',
-        note: "Le drake apparaît dans une minute. Avant de penser au pit, regarde les vagues : le bot et le mid poussent la leur sous la tour adverse.\n\nL'équipe qui a la prio arrive la première dans la rivière. Sans prio, pas de setup : on concède ou on échange ailleurs.",
+        title: '4:00 : la prio des lanes',
+        note: "Le premier drake apparaît à 5:00. Avant de penser au pit, regarde les vagues : le bot et le mid poussent la leur sous la tour adverse.\n\nL'équipe qui a la prio arrive la première dans la rivière. Sans prio, pas de setup : on concède, ou on échange de l'autre côté de la carte (les larves du Néant arrivent à 8:00).",
         add: [W('wb', 'blue', 918, 742, 2), W('wm', 'blue', 566, 434, 1), W('wt', 'red', 82, 150, 1)],
         mv: [['bs', 778, 690, 880, 700], ['bj', 628, 778]],
         show: [Z(918, 760, 70, 'jade', 'PRIO'), Z(560, 440, 62, 'jade', 'PRIO')],
@@ -119,7 +119,7 @@
       },
       {
         title: 'Drake pris : on enchaîne',
-        note: "Drake pris sans combat, ou combat gagné grâce à la position. Les wards restent : on garde le contrôle de la rivière.\n\nOn enchaîne : la vague bot arrive, le duo la repousse et pressure la tour. Le mid repart en lane avant la vague suivante.",
+        note: "Drake pris sans combat, ou combat gagné grâce à la position. Les wards restent : on garde le contrôle de la rivière.\n\nOn enchaîne : la vague bot arrive, le duo la repousse et prend des plaques (elles tombent à 14:00). Le mid repart en lane avant la vague suivante : une vague toutes les 30 secondes.",
         show: [T(658, 708, 'DRAKE ✓', 'jade')],
         set: { rj: [744, 470], rm: [640, 380], ra: [905, 560], rs: [880, 540] },
         mv: [['bm', 520, 480, 560, 560], ['ba', 905, 820, 840, 760], ['bs', 935, 790, 880, 700], ['bj', 528, 732, 600, 760]],
@@ -137,7 +137,7 @@
     steps: [
       {
         title: 'Le pick ouvre la fenêtre',
-        note: "26:00, le Nashor est en vie. Le jungler rouge vient de mourir en jungle : il reste 45 secondes avant son retour. C'est la fenêtre.\n\nPremière question : où sont les vagues ? Les deux lanes de côté doivent pousser vers la base rouge pour que personne n'ait à les défendre.",
+        note: "Le Nashor apparaît à 20:00 dans la fosse du haut, à la place du Héraut. À 22:30, il est en vie et le jungler rouge vient de mourir : il lui faut 45 secondes pour revenir. C'est la fenêtre.\n\nPremière question : où sont les vagues ? Les deux lanes de côté doivent pousser vers la base rouge pour que personne n'ait à les défendre.",
         dead: { rj: true },
         add: [W('w1', 'blue', 920, 520, 2), W('w2', 'blue', 520, 80, 1)],
         show: [T(470, 230, '+45 s', 'red')],
@@ -160,7 +160,7 @@
       },
       {
         title: "Nashor pris : le buff s'utilise",
-        note: "Le buff dure 3 minutes. On repart ensemble vers une lane où la vague est déjà poussée : ici le bot, où la grosse vague attend.\n\nOn ne lâche pas les wards en partant : elles couvrent la retraite.",
+        note: "Le buff dure 3 minutes. On repart ensemble vers une lane où la vague est déjà poussée : ici le bot, où la grosse vague attend.\n\nLe prochain Nashor réapparaît 6 minutes après celui-ci. On ne lâche pas les wards en partant : elles couvrent la retraite.",
         show: [T(342, 250, 'NASHOR ✓', 'jade')],
         mv: [['bm', 600, 600, 450, 600], ['ba', 860, 620, 600, 450], ['bs', 830, 600, 600, 460], ['bj', 780, 640, 560, 520], ['bt', 560, 80]],
       },
@@ -208,38 +208,78 @@
   });
 
   // ───────────────────────── Invade niveau 1 ─────────────────────────
+  // Depuis la saison 2026 : sbires à 0:30, buffs, loups et corbins à 0:55, krugs et gromp à 1:07.
   const invade = build({
     id: 'tpl-invade',
     name: 'Invade niveau 1',
     theme: 'teamfight',
-    description: "Les cinq Bleus entrent dans la jungle rouge avant l'apparition des camps : embuscade sur le buff rouge.",
-    start: { bt: [330, 400], bj: [310, 420], bm: [360, 380], ba: [380, 420], bs: [340, 440], rt: [870, 120], rj: [880, 140], rm: [900, 100], ra: [860, 80], rs: [900, 130] },
+    description: "Invade express au spawn du buff rouge adverse (0:55). Les sbires arrivent à 0:30 : on n'a plus le temps d'attendre en rivière.",
+    start: { bt: [70, 930], bj: [60, 945], bm: [85, 915], ba: [95, 950], bs: [55, 920], rt: [930, 70], rj: [945, 60], rm: [915, 85], ra: [950, 95], rs: [920, 55] },
     steps: [
       {
-        title: '1:10 : regroupement dans la rivière',
-        note: "Composition avec du contrôle et du dégât au niveau 1. Les cinq se regroupent dans la rivière haute, cachés dans les brushs.\n\nLe support pose une ward à l'entrée de la jungle rouge, côté buff rouge : on saura si les Rouges arrivent.",
-        add: [V('v1', 'yellow', 'blue', 455, 310)],
-        mv: [['bs', 440, 320, 400, 400], ['bm', 450, 300, 400, 330], ['bt', 410, 270, 360, 340], ['bj', 395, 312], ['ba', 420, 360]],
-        show: [T(380, 480, 'Ward', 'yellow')],
+        title: '0:05 : on part tout de suite',
+        note: "Les sbires apparaissent à 0:30 et les buffs à 0:55 : il n'y a plus d'attente à la fontaine. Les cinq achètent et partent ensemble, directement vers la rivière haute.\n\nComposition avec du contrôle et des dégâts au niveau 1, sinon on ne tente pas : chaque seconde passée ici coûte de l'XP aux laners.",
+        mv: [['bs', 390, 420, 200, 560], ['bm', 410, 400, 230, 520], ['bt', 360, 380, 160, 520], ['bj', 380, 440, 220, 600], ['ba', 420, 440, 260, 620]],
+        show: [T(300, 720, 'Départ groupé', 'jade')],
       },
       {
-        title: 'Entrée et brushs autour du buff',
-        note: "On entre en silence, sans se montrer. Deux joueurs prennent le brush à côté du buff, les autres coupent la route vers la base rouge.\n\nLes Rouges ne savent pas qu'on est là : leur jungler vient commencer son buff rouge.",
-        mv: [['bs', 426, 296], ['bm', 515, 330], ['bt', 430, 230], ['bj', 448, 260], ['ba', 498, 362], ['rj', 485, 260, 700, 200], ['rs', 540, 250, 750, 230]],
-        show: [Z(470, 268, 50, 'jade', 'Buff rouge')],
+        title: '0:35 : ward et entrée par la rivière',
+        note: "Le support pose une ward à l'entrée de la jungle rouge : on verra si les Rouges défendent leur buff. Les autres entrent en silence et prennent les brushs autour du buff rouge.\n\nLes sbires sont déjà en route vers les lanes : le plan doit être fini vers 1:05.",
+        add: [V('v1', 'yellow', 'blue', 455, 312)],
+        show: [Z(472, 268, 50, 'jade', 'Buff à 0:55')],
+        mv: [['bs', 430, 300], ['bm', 520, 330, 480, 370], ['bt', 430, 225, 380, 300], ['bj', 448, 262], ['ba', 500, 365], ['rj', 492, 255, 700, 160], ['rs', 545, 245, 760, 200]],
       },
       {
-        title: "L'embuscade",
-        note: "Le jungler rouge arrive avec son support. Ils sont deux contre cinq : on engage dès qu'ils sont au contact du buff.\n\nObjectif : un kill ou un flash, et le buff rouge volé.",
+        title: "0:55 : le buff apparaît, on engage",
+        note: "Le jungler rouge arrive pour son buff, avec son support. Deux contre cinq : on engage dès qu'ils sont au contact.\n\nObjectif : un kill ou des flashs, et le buff rouge volé. Si personne ne vient, on prend le buff et on repart quand même : on ne poursuit pas dans la jungle.",
         dead: { rs: true },
-        push: [['bt', 472, 255], ['bm', 495, 275], ['ba', 490, 270]],
+        push: [['bt', 474, 255], ['bm', 497, 276], ['ba', 492, 272]],
         mv: [['rj', 760, 180, 600, 140]],
-        show: [T(540, 220, 'First blood', 'jade'), T(470, 330, 'Buff volé', 'yellow')],
+        show: [T(545, 215, 'First blood', 'jade'), T(470, 330, 'Buff volé', 'yellow')],
       },
       {
-        title: 'Retour à temps pour les lanes',
-        note: "On ne s'attarde pas : chacun repart vers sa lane pour ne pas perdre l'XP des premières vagues. Le jungler rouge commence sans son buff, en retard.\n\nLe jungler bleu suit son chemin habituel, avec un buff d'avance.",
-        mv: [['bt', 82, 330, 240, 180], ['bm', 430, 570], ['ba', 700, 900, 720, 640], ['bs', 680, 880, 720, 620], ['bj', 256, 472, 360, 300]],
+        title: '1:05 : retour immédiat en lane',
+        note: "Les premières vagues se rencontrent déjà en lane : chacun repart tout de suite, le mid en premier. Le duo bot a le plus long trajet, il perd les premiers sbires : c'est le prix de l'invade.\n\nLe jungler bleu enchaîne sur son côté. Le jungler rouge démarre sans buff : il est en retard sur tout le début de partie.",
+        mv: [['bt', 82, 330, 240, 180], ['bm', 440, 560], ['ba', 690, 905, 720, 640], ['bs', 650, 900, 720, 620], ['bj', 256, 472, 360, 300]],
+        show: [T(820, 840, 'Vagues déjà en lane', 'red')],
+      },
+    ],
+  });
+
+  // ───────────────────────── Larves du Néant ─────────────────────────
+  // Une seule apparition par partie, à 8:00 dans la fosse du haut, trois larves ; elles disparaissent à 14:45.
+  const grubs = build({
+    id: 'tpl-grubs',
+    name: 'Larves du Néant à 8:00',
+    theme: 'objectifs',
+    description: "Préparer les trois larves du Néant côté haut : prio top et mid, vision de la fosse, puis pousser avec le bonus contre les tours.",
+    start: { bt: [82, 230], bj: [256, 520], bm: [500, 500], ba: [700, 905], bs: [660, 900], rt: [150, 82], rj: [744, 470], rm: [565, 435], ra: [910, 690], rs: [900, 650] },
+    steps: [
+      {
+        title: '7:00 : prio top et mid',
+        note: "Les larves apparaissent à 8:00 dans la fosse du haut, une seule fois dans la partie. Le top et le mid poussent leur vague pour être libres à 8:00.\n\nLe duo bot joue la sécurité : il ne doit rien donner pendant que l'équipe est en haut.",
+        add: [W('wt', 'blue', 120, 82, 2), W('wm', 'blue', 560, 440, 1)],
+        show: [Z(110, 90, 55, 'jade', 'PRIO'), Z(555, 445, 55, 'jade', 'PRIO')],
+        mv: [['bj', 300, 380, 250, 450]],
+      },
+      {
+        title: '7:30 : vision autour de la fosse',
+        note: "Le jungler pose une pink dans le brush de la rivière et balaie l'entrée de la fosse. Le mid pose une ward côté rouge : on verra le jungler adverse arriver.\n\nLes vagues sont sous les tours rouges : le top et le mid peuvent descendre.",
+        add: [V('v1', 'pink', 'blue', 402, 388), V('v2', 'yellow', 'blue', 430, 300)],
+        mv: [['bt', 250, 250, 150, 170], ['bm', 400, 360, 470, 420], ['rj', 560, 330, 680, 360]],
+      },
+      {
+        title: '8:00 : les larves, à trois',
+        note: "Le jungler tape les larves, le top et le mid font face à l'entrée côté rouge. Trois contre le jungler rouge qui arrive seul : il ne peut pas contester.\n\nSi le mid rouge suit, on garde l'avantage du nombre et de la vision.",
+        set: { bj: [335, 300] },
+        show: [Z(333, 300, 48, 'jade', 'Larves'), Z(410, 330, 70, 'jade', 'Mur')],
+        push: [['rj', 470, 330]],
+      },
+      {
+        title: 'Larves prises : pousser une tour',
+        note: "Les larves renforcent les dégâts contre les tours. On les utilise tout de suite : le top et le jungler poussent la lane du haut et prennent des plaques avant 14:00.\n\nÀ 15:00, le Héraut prend la place des larves dans la même fosse : la vision posée ici servira encore.",
+        show: [T(333, 250, 'LARVES ✓', 'jade')],
+        mv: [['bt', 260, 82, 180, 160], ['bj', 230, 110, 260, 200], ['bm', 470, 530, 470, 430]],
       },
     ],
   });
@@ -325,7 +365,7 @@
     ],
   });
 
-  const TEMPLATES = [drake, baron, split, invade, roam, gank];
+  const TEMPLATES = [drake, grubs, baron, split, invade, roam, gank];
   if (typeof module !== 'undefined' && module.exports) module.exports = TEMPLATES;
   else root.TEMPLATES = TEMPLATES;
 })(this);
