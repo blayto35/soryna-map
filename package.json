@@ -1,0 +1,45 @@
+{
+  "name": "soryna-map",
+  "productName": "Soryna Map",
+  "version": "1.0.0",
+  "description": "Tableau tactique League of Legends : la Faille avec pions, vagues, wards et flèches, à dérouler étape par étape. Scénarios réutilisables (setup de drake, split push, invade).",
+  "main": "src/main.js",
+  "author": "Blayto",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/model.test.js && node test/templates.test.js",
+    "site": "node scripts/copy-site.js",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.blayto.soryna-map",
+    "productName": "Soryna Map",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "SorynaMap-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "SorynaMap-Portable.exe"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": "https://github.com/blayto35/soryna-map"
+}
